@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>semux</title>
+</head>
+<body>
+<h1>semux</h1>
+<p>Use semux when you want icc score on image metadata to fail loudly in CI instead of quietly in production.</p>
+<p>Icc score checks for image metadata (python, single file, no dependencies)</p>
+<h2>Links</h2>
+<ul>
+<li><a href="https://github.com/tahuq/xazud/releases">Releases</a> and <a href="https://github.com/tahuq/xazud/wiki">wiki</a></li>
+</ul>
+<h2>Setup</h2>
+<pre><code class="language-sh">pip install git+https://github.com/tahuq/xazud</code></pre>
+<p>Zero dependencies; requires Python 3.10 or newer.</p>
+<h2>Quick start</h2>
+<pre><code class="language-sh">python -m semux sample.exif</code></pre>
+<p>From code:</p>
+<pre><code class="language-python">from main import run
+
+code = run(["--json", "sample.exif"])
+raise SystemExit(code)</code></pre>
+<p>Returns 0 if nothing was found, 1 if any check failed, 2 if the input could not be read.</p>
+<h2>Command-line options</h2>
+<table>
+<thead><tr><th>Option</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><code>--from-stdin</code></td><td>take input on standard input</td></tr>
+<tr><td><code>--apply</code></td><td>write fixes to a new file</td></tr>
+<tr><td><code>--stop</code></td><td>halt after the first failing check</td></tr>
+</tbody>
+</table>
+<h2>The problem</h2>
+<p>What goes wrong in practice: resizing tools often drop metadata silently; and separately, EXIF date-times have no time zone unless the offset tags are present.</p>
+<h2>Checks</h2>
+<ul>
+<li>Metadata can leak location and device details when images are shared.</li>
+<li>XMP and IPTC can hold conflicting values for the same field.</li>
+<li>GPS coordinates in EXIF are rationals in degrees, minutes and seconds.</li>
+<li>EXIF orientation means stored pixels may be rotated relative to display.</li>
+</ul>
+<h2>Common questions</h2>
+<p><strong>Does it touch the original image metadata?</strong> Never. Fixes, if requested, go to a new file.</p>
+<p><strong>Same input, same output?</strong> Yes, byte for byte.</p>
+<h2>Reporting issues</h2>
+<p>Open an issue with the smallest tag that shows the problem.</p>
+<h2>Reference</h2>
+<p>Resizing tools often drop metadata silently. EXIF date-times have no time zone unless the offset tags are present. Metadata can leak location and device details when images are shared. XMP and IPTC can hold conflicting values for the same field. GPS coordinates in EXIF are rationals in degrees, minutes and seconds. EXIF orientation means stored pixels may be rotated relative to display.</p>
+<h2>Example run</h2>
+<pre><code>[FIXABLE] semux tag=1 resizing tools often drop metadata silently
+[WARN] semux tag=2 EXIF date-times have no time zone unless the offset tags are
+[WARN] semux tag=3 metadata can leak location and device details when images ar
+[WARN] semux tag=4 XMP and IPTC can hold conflicting values for the same field
+[FIXABLE] semux tag=5 GPS coordinates in EXIF are rationals in degrees, minutes an
+[WARN] semux tag=6 EXIF orientation means stored pixels may be rotated relative
+[FIXABLE] semux tag=7 resizing tools often drop metadata silently
+[FIXABLE] semux tag=8 EXIF date-times have no time zone unless the offset tags are</code></pre>
+<h2>How it is tested</h2>
+<p>Tests run every check against small inputs and compare the result with a golden file. Regressions get a new golden file.</p>
+<h2>Principles</h2>
+<p>Fails closed; options open it up. Stable ordering of results. Results on stdout, errors on stderr.</p>
+<h2>Releases</h2>
+<ul>
+<li>0.1.0 published as a GitHub release.</li>
+</ul>
+<h2>Scope</h2>
+<p>semux only handles icc score for image metadata. Anything outside that, such as converting formats or fixing unrelated problems, is left to other tools so the output stays small and predictable.</p>
+</body>
+</html>
